@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Distrinubs · Reporte final</title>
+<!--
+  Fuente del reporte final. El PDF se genera con Chrome sin interfaz, desde la raíz del repositorio:
+  "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --no-pdf-header-footer
+    --print-to-pdf="<repo>\docs\reporte-final.pdf" "file:///<repo>/docs/reporte/reporte-final.html"
+  Usa las fuentes de Windows del pitch: Bahnschrift, Consolas y Georgia.
+-->
+<style>
+  @page {
+    size: Letter;
+    margin: 18mm 18mm 20mm 18mm;
+    @bottom-left { content: "Distrinubs · Sistemas Distribuidos 2027-1 · FI UNAM"; font: 7.5pt Consolas, monospace; color: #8F847B; }
+    @bottom-right { content: counter(page); font: 7.5pt Consolas, monospace; color: #8F847B; }
+  }
+  @page portada { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+
+  :root {
+    --tinta: #1F1B18;
+    --oscuro: #2A2420;
+    --texto: #3A322C;
+    --suave: #5C524B;
+    --gris: #8F847B;
+    --linea: #DDD6CE;
+    --papel: #F5F2EE;
+    --arena: #E8CF9B;
+    --oxido: #C4501F;
+    --rojo: #A82A20;
+    --oliva: #5E7D32;
+    --mostaza: #D9A21E;
+    --ciruela: #6B2D4B;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0;
+    font-family: Bahnschrift, "Segoe UI", sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.48;
+    color: var(--texto);
+  }
+  b, strong { font-weight: 600; color: var(--tinta); }
+  h1, h2, h3 { font-family: Bahnschrift, sans-serif; color: var(--tinta); line-height: 1.2; font-weight: 600; }
+  .kicker {
+    font-family: Consolas, monospace;
+    font-size: 8.5pt;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gris);
+    margin: 0 0 1.5mm;
+  }
+  h2 { font-size: 20pt; margin: 0 0 4mm; break-after: avoid; }
+  h3 { font-size: 12pt; margin: 5mm 0 1.5mm; break-after: avoid; }
+  p { margin: 0 0 2.6mm; }
+  ul, ol { margin: 0 0 3mm; padding-left: 5mm; }
+  li { margin-bottom: 1mm; }
+  li::marker { color: var(--gris); }
+  .lema { font-family: Georgia, serif; font-style: italic; color: var(--suave); font-size: 11pt; }
+  code {
+    font-family: Consolas, monospace;
+    font-size: 0.88em;
+    background: var(--papel);
+    color: var(--oscuro);
+    padding: 0.05em 0.3em;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  pre {
+    font-family: Consolas, monospace;
+    font-size: 8.8pt;
+    line-height: 1.55;
+    background: var(--oscuro);
+    color: var(--papel);
+    border-radius: 4px;
+    padding: 3mm 4mm;
+    margin: 0 0 3mm;
+    white-space: pre-wrap;
+    break-inside: avoid;
+  }
+  pre code { background: none; color: inherit; padding: 0; white-space: pre-wrap; }
+  pre .c { color: var(--arena); }
+  a { color: var(--oxido); text-decoration: none; }
+
+  .seccion { break-before: page; }
+  .continua { margin-top: 9mm; }
+  .junto, table.corta { break-inside: avoid; }
+
+  table { width: 100%; border-collapse: collapse; margin: 1mm 0 4mm; font-size: 9.5pt; }
+  th {
+    font-family: Consolas, monospace;
+    font-size: 7.5pt;
+    font-weight: normal;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gris);
+    text-align: left;
+    padding: 1.5mm 2mm;
+    border-bottom: 1px solid var(--tinta);
+  }
+  td { text-align: left; vertical-align: top; padding: 1.8mm 2mm; border-bottom: 1px solid var(--linea); }
+  tr { break-inside: avoid; }
+  td.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  td .duenio { font-family: Consolas, monospace; color: var(--oxido); font-size: 0.92em; }
+
+  figure { margin: 1mm 0 4mm; break-inside: avoid; }
+  figure svg { width: 100%; height: auto; display: block; }
+  figure.funcional svg { width: 92%; margin: 0 auto; }
+  figcaption { font-family: Georgia, serif; font-style: italic; font-size: 9.5pt; color: var(--suave); margin-top: 2mm; }
+
+  /* Paneles y tarjetas como en el pitch */
+  .panel { background: var(--papel); border-radius: 4px; padding: 4mm 5mm; margin: 0 0 4mm; break-inside: avoid; }
+  .promesa { background: var(--oscuro); color: #fff; border-radius: 4px; padding: 5mm 6mm; margin: 2mm 0 4mm; break-inside: avoid; }
+  .promesa .kicker { color: var(--arena); }
+  .promesa p { font-size: 15pt; font-weight: 600; color: #fff; margin: 0; line-height: 1.25; }
+
+  .sello {
+    display: inline-block;
+    font-family: Bahnschrift, sans-serif;
+    font-weight: 600;
+    font-size: 7.5pt;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border: 1.5px solid currentColor;
+    border-radius: 4px;
+    padding: 0.5mm 2mm;
+    transform: rotate(-2deg);
+    white-space: nowrap;
+  }
+  .sello.verde { color: var(--oliva); }
+  .sello.rojo { color: var(--rojo); }
+  .sello.oxido { color: var(--oxido); }
+
+  .usuarios { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin: 2mm 0 4mm; }
+  .usuario { display: flex; gap: 3mm; align-items: flex-start; }
+  .avatar {
+    flex: none;
+    width: 10mm; height: 10mm; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 600; font-size: 10pt;
+  }
+  .avatar.ciruela { background: var(--ciruela); }
+  .avatar.oliva { background: var(--oliva); }
+  .avatar.oxido { background: var(--oxido); }
+  .avatar.mostaza { background: var(--mostaza); color: var(--tinta); }
+  .usuario b { display: block; font-size: 11pt; }
+  .usuario span { font-size: 9pt; color: var(--suave); line-height: 1.35; display: block; }
+
+  .persigue { display: grid; grid-template-columns: 34mm 1fr; gap: 3mm 4mm; align-items: start; margin: 0 0 4mm; break-inside: avoid; }
+  .persigue .sello { font-size: 9pt; padding: 1mm 3mm; margin-top: 1mm; }
+
+  .decision {
+    border: 1px solid var(--linea);
+    border-radius: 4px;
+    background: #fff;
+    padding: 3.5mm 5mm 2mm;
+    margin: 0 0 3.5mm;
+    break-inside: avoid;
+    font-size: 10pt;
+    line-height: 1.42;
+  }
+  .decision h3 { margin: 0 0 2.5mm; font-size: 11.5pt; }
+  .decision h3 .num { font-family: Consolas, monospace; color: var(--gris); font-weight: normal; font-size: 9pt; margin-right: 2mm; }
+  .decision dl { margin: 0; display: grid; grid-template-columns: 30mm 1fr; gap: 1.2mm 4mm; }
+  .decision dt { padding-top: 0.6mm; }
+  .decision dd { margin: 0 0 1.5mm; }
+
+  .cifras { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; margin: 2mm 0 4mm; }
+  .cifra b { display: block; font-size: 24pt; font-weight: 600; line-height: 1.05; }
+  .cifra:nth-child(odd) b { color: var(--oxido); }
+  .cifra:nth-child(even) b { color: var(--oliva); }
+  .cifra span { font-size: 8.8pt; color: var(--suave); line-height: 1.35; display: block; margin-top: 1.5mm; }
+
+  /* Portada */
+  .portada {
+    page: portada;
+    height: 279.4mm;
+    background: var(--tinta);
+    color: #fff;
+    padding: 26mm 22mm 20mm;
+    display: flex;
+    flex-direction: column;
+  }
+  .portada .kicker { color: var(--arena); font-size: 9pt; }
+  .portada h1 { color: #fff; font-size: 34pt; margin: 8mm 0 4mm; max-width: 150mm; }
+  .portada .sub { font-family: Bahnschrift, sans-serif; color: var(--linea); font-size: 13pt; margin: 0 0 6mm; }
+  .portada .lema { color: var(--arena); font-size: 13pt; }
+  .tarjetas { background: var(--arena); border-radius: 5px; padding: 8mm 9mm 9mm; margin: 14mm 0 0; position: relative; }
+  .tarjetas .pestana { position: absolute; top: -5mm; left: 9mm; background: var(--arena); border-radius: 4px 4px 0 0; padding: 1.5mm 6mm; font-family: Consolas, monospace; font-size: 7.5pt; letter-spacing: 0.14em; color: var(--suave); }
+  .tarjeta { background: #fff; color: var(--tinta); border-radius: 3px; padding: 3.5mm 5mm; margin: 0 0 3.5mm; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 0 rgba(0,0,0,0.08); }
+  .tarjeta:nth-child(2) { transform: rotate(-1.2deg); }
+  .tarjeta:nth-child(3) { transform: rotate(0.8deg); margin-left: 8mm; }
+  .tarjeta:nth-child(4) { transform: rotate(-0.6deg); margin-left: 3mm; margin-bottom: 0; }
+  .tarjeta .kicker { color: var(--gris); font-size: 7pt; margin: 0 0 0.5mm; }
+  .tarjeta b { font-size: 12.5pt; display: block; }
+  .tarjeta span { font-family: Consolas, monospace; font-size: 8pt; color: var(--suave); }
+  .tarjeta .paso { width: 7mm; height: 7mm; border-radius: 50%; background: var(--linea); color: var(--tinta); display: flex; align-items: center; justify-content: center; font-size: 9pt; font-weight: 600; flex: none; }
+  .tarjeta:nth-child(3) .paso { background: var(--suave); color: #fff; }
+  .tarjeta:nth-child(4) .paso { background: var(--tinta); color: #fff; }
+  .portada .pie { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 10mm; font-size: 10pt; }
+  .portada .pie .kicker { color: var(--gris); font-size: 7.5pt; margin-bottom: 1mm; }
+  .portada .pie div { color: var(--linea); }
+  .portada .pie a { color: var(--arena); }
+  .portada .equipo { margin: 12mm 0 10mm; font-size: 10.5pt; line-height: 1.6; color: #fff; }
+
+  /* Índice */
+  .indice ol { list-style: none; padding: 0; margin: 0 0 6mm; }
+  .indice li { display: flex; border-bottom: 1px solid var(--linea); padding: 2mm 0; margin: 0; font-size: 11pt; }
+  .indice li span:first-child { font-family: Consolas, monospace; color: var(--oxido); width: 14mm; font-size: 9pt; padding-top: 0.6mm; }
+
+  /* Quién hizo qué */
+  .persona { border: 1px solid var(--linea); border-radius: 4px; padding: 4mm 5mm 3mm; margin: 0 0 4mm; break-inside: avoid; font-size: 9.6pt; line-height: 1.42; }
+  .persona header { display: flex; align-items: center; gap: 4mm; margin-bottom: 3mm; padding-bottom: 3mm; border-bottom: 1px solid var(--linea); }
+  .persona header b { font-size: 12.5pt; display: block; white-space: nowrap; }
+  .persona header span { font-family: Consolas, monospace; font-size: 8pt; color: var(--gris); }
+  .persona header .area { margin-left: auto; text-align: right; max-width: 72mm; font-family: Bahnschrift, sans-serif; font-size: 9pt; color: var(--suave); }
+  .persona .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 6mm; }
+  .persona h4 { font-family: Consolas, monospace; font-weight: normal; font-size: 7.5pt; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gris); margin: 0 0 1mm; }
+  .persona ul { margin: 0 0 2.5mm; padding-left: 4mm; }
+  .persona li { margin-bottom: 0.6mm; }
+  .persona .fuera li::marker { color: var(--rojo); }
+  .persona footer { display: grid; grid-template-columns: 1fr 1fr; gap: 0 6mm; border-top: 1px solid var(--linea); padding-top: 2mm; margin-top: 1mm; font-size: 9pt; color: var(--suave); }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ PORTADA -->
+<section class="portada">
+  <div class="kicker">Distrinubs · Sistemas Distribuidos 2027-1 · Reporte final</div>
+  <h1>Distrinubs: el juez en línea que no pierde un envío</h1>
+  <div class="sub">Juez en línea para práctica y concursos de programación competitiva</div>
+  <div class="lema">Seguimos un envío, aunque algo se caiga.</div>
+
+  <div class="tarjetas">
+    <div class="pestana">ENVÍOS</div>
+    <div class="tarjeta"><div><div class="kicker">Recibido</div><b>Se guarda en disco</b><span>y solo entonces se responde</span></div><div class="paso">1</div></div>
+    <div class="tarjeta"><div><div class="kicker">Evaluando</div><b>Un worker, un lease</b><span>si se cae, otro lo retoma</span></div><div class="paso">2</div></div>
+    <div class="tarjeta"><div><div class="kicker">Resultado</div><b>Un solo veredicto</b><span>nunca cuenta dos veces</span></div><div class="paso">3</div></div>
+  </div>
+
+  <div class="equipo">
+    Victor Emiliano Calderón Gutiérrez · Diego Adrián Contreras del Ángel<br>
+    Enrique Medrano Solano · Joshua Rodríguez Zamora
+  </div>
+
+  <div class="pie">
+    <div><div class="kicker">Repositorio</div><a href="https://github.com/Delta2904/sd-2027-1-distrinubs">github.com/Delta2904/sd-2027-1-distrinubs</a></div>
+    <div><div class="kicker">Versión que describe</div>Rama 02-separacion · tag 02-cierre</div>
+    <div><div class="kicker">Curso</div>Sistemas Distribuidos · Grupo 2 · Facultad de Ingeniería, UNAM<br>Prof. Oscar Manuel Ruiz Hurtado</div>
+    <div><div class="kicker">Fecha</div>28 de noviembre de 2026</div>
+  </div>
+</section>
+
+<!-- ============================================================ ÍNDICE -->
+<section class="indice">
+  <div class="kicker">DN-00 · Contenido</div>
+  <h2>Qué trae este reporte</h2>
+  <ol>
+    <li><span>DN-01</span><span>El problema</span></li>
+    <li><span>DN-02</span><span>Diagrama funcional</span></li>
+    <li><span>DN-03</span><span>Diagrama de arquitectura</span></li>
+    <li><span>DN-04</span><span>Decisiones y lo que dejamos atrás</span></li>
+    <li><span>DN-05</span><span>Manejo de fallas</span></li>
+    <li><span>DN-06</span><span>Cómo levantarlo y probarlo</span></li>
+    <li><span>DN-07</span><span>Qué falta y qué haríamos distinto</span></li>
+    <li><span>DN-08</span><span>Quién hizo qué</span></li>
+  </ol>
+
+  <h3>Cómo está organizado el repositorio</h3>
+  <table>
+    <tr><th>Rama</th><th>Qué tiene</th><th>Tag</th></tr>
+    <tr><td><code>main</code></td><td>README que presenta el proyecto, el PRD y este reporte</td><td></td></tr>
+    <tr><td><code>01-monolito</code></td><td>Etapa 1: una sola aplicación con PostgreSQL. Queda de respaldo</td><td><code>01-cierre</code></td></tr>
+    <tr><td><code>02-separacion</code></td><td>Etapa 2: los servicios separados, con gateway, directorio, balanceador y cola. Es la versión que se entrega</td><td><code>02-cierre</code></td></tr>
+  </table>
+  <p>Cada integrante trabajó en una rama personal y la integró con un pull request hacia la rama de la etapa. Los puntos de retorno son tags.</p>
+
+  <h3>Lo que medimos al cierre</h3>
+  <div class="cifras">
+    <div class="cifra"><b>32 s</b><span>para que los 12 contenedores queden sanos, con las imágenes ya construidas</span></div>
+    <div class="cifra"><b>124</b><span>pruebas automáticas en siete módulos, todas pasan</span></div>
+    <div class="cifra"><b>3 de 3</b><span>casos de la demo de fallas, en tres corridas seguidas desde cero</span></div>
+    <div class="cifra"><b>25 s</b><span>del worker muerto al veredicto: otro worker lo retomó y lo evaluó una sola vez</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ 1. PROBLEMA -->
+<section class="seccion">
+  <div class="kicker">DN-01 · El problema</div>
+  <h2>Final del concurso: todos envían a la vez</h2>
+
+  <p>Una universidad necesita un sistema para sus concursos internos de programación. Los alumnos envían una solución a un problema y el sistema la evalúa contra casos de prueba, con límite de tiempo. Después publica el veredicto (Accepted, Wrong Answer, Time Limit Exceeded, Runtime Error o error de compilación) y arma con los envíos una tabla de posiciones.</p>
+  <p>El peor momento es el final del concurso: 200 alumnos envían a la vez, la cola crece y el marcador se atrasa. Si en ese momento un worker se cae a media evaluación, el envío no se puede perder ni contar dos veces.</p>
+
+  <h3>Para quién</h3>
+  <div class="usuarios">
+    <div class="usuario"><div class="avatar oxido">AL</div><div><b>Alumno</b><span>Inicia sesión, envía su solución y ve su veredicto y la tabla.</span></div></div>
+    <div class="usuario"><div class="avatar oliva">OR</div><div><b>Organizador</b><span>Prepara el concurso y lo vigila mientras corre.</span></div></div>
+    <div class="usuario"><div class="avatar mostaza">AD</div><div><b>Administrador</b><span>Crea y bloquea cuentas, cambia roles y revoca tokens.</span></div></div>
+  </div>
+
+  <h3>Por qué es un sistema distribuido</h3>
+  <p>Un solo servidor no alcanza: hay que tolerar caídas, repartir la carga y sobrevivir a un reinicio.</p>
+  <ul>
+    <li>Que la evaluación siga si un proceso falla, sin perder envíos.</li>
+    <li>Que la carga de 200 alumnos enviando a la vez se reparta entre varios evaluadores.</li>
+    <li>Que los resultados sobrevivan a un reinicio.</li>
+  </ul>
+
+  <div class="promesa">
+    <div class="kicker">La promesa</div>
+    <p>Ningún envío aceptado se pierde ni cuenta dos veces</p>
+  </div>
+
+  <div class="persigue">
+    <span class="sello verde">Perseguimos</span>
+    <div><b>Evaluación correcta y consistente.</b> Un envío es "recibido" solo después de quedar guardado en disco. Un marcador incorrecto invalida el concurso, así que, cuando hay que elegir, elegimos consistencia sobre disponibilidad.</div>
+    <span class="sello rojo">Dejamos atrás</span>
+    <div><b>Disponibilidad si la máquina se cae.</b> Todo corre en una sola computadora con Docker Compose. Si se apaga, el sistema no responde hasta que vuelva, pero lo ya recibido sobrevive y se evalúa al regresar.</div>
+  </div>
+
+  <h3>Cómo se construyó</h3>
+  <p>En dos etapas, como Mexi Banco, la referencia del curso. La etapa 1 (<code>01-monolito</code>) fue una sola aplicación Java con PostgreSQL y la cola de envíos dentro de la base. La etapa 2 (<code>02-separacion</code>) partió ese monolito en cinco servicios: <code>identidad</code>, <code>envios</code>, <code>evaluacion</code>, <code>concursos</code> y el <code>gateway</code>. Alrededor está la infraestructura: nginx como balanceador de entrada, Eureka como directorio, RabbitMQ como cola y PostgreSQL 17 como base. El back es Java 21 con Spring Boot 3.3 y Spring Cloud, y el front es HTML y JavaScript sin framework.</p>
+</section>
+
+<!-- ============================================================ 2. DIAGRAMA FUNCIONAL -->
+<section class="seccion">
+  <div class="kicker">DN-02 · Diagrama funcional</div>
+  <h2>Un envío, de punta a punta</h2>
+  <p>Los tres flujos principales. Cada paso dice qué hace el alumno o el sistema y qué partes intervienen. A la derecha, qué pasa cuando algo falla.</p>
+
+  <figure class="funcional">
+  <svg viewBox="0 0 680 790" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#8F847B"/>
+      </marker>
+      <marker id="fr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#A82A20"/>
+      </marker>
+    </defs>
+    <style>
+      text { font-family: Bahnschrift, "Segoe UI", sans-serif; }
+      .t { font-size: 12px; font-weight: 600; fill: #1F1B18; }
+      .q { font-size: 10px; fill: #5C524B; }
+      .c { font-size: 9.2px; fill: #8F847B; font-family: Consolas, monospace; }
+      .h { font-size: 9.5px; fill: #8F847B; font-family: Consolas, monospace; letter-spacing: 0.12em; }
+      .paso { fill: #ffffff; stroke: #DDD6CE; stroke-width: 1.2; }
+      .usr  { fill: #F5F2EE; stroke: #DDD6CE; stroke-width: 1.2; }
+      .err  { fill: #ffffff; stroke: #A82A20; stroke-width: 1.2; }
+      .te   { font-size: 10px; fill: #8A2A20; }
+      .numt { font-size: 10px; font-weight: 700; fill: #fff; }
+      .ln   { stroke: #8F847B; stroke-width: 1.2; fill: none; }
+      .lr   { stroke: #A82A20; stroke-width: 1; fill: none; stroke-dasharray: 4 3; }
+    </style>
+
+    <!-- ===== A. Inicio de sesión ===== -->
+    <text class="h" x="0" y="12">A · INICIAR SESIÓN</text>
+    <rect class="usr" x="0" y="24" width="200" height="52" rx="5"/>
+    <text class="t" x="12" y="45">El alumno escribe usuario</text>
+    <text class="t" x="12" y="61">y contraseña en el front</text>
+
+    <rect class="paso" x="240" y="24" width="200" height="52" rx="5"/>
+    <text class="t" x="252" y="43">POST /api/auth/login</text>
+    <text class="c" x="252" y="57">nginx → gateway → identidad</text>
+    <text class="q" x="252" y="70">compara el hash BCrypt</text>
+
+    <rect class="paso" x="480" y="24" width="200" height="52" rx="5"/>
+    <text class="t" x="492" y="43">Recibe un token JWT firmado</text>
+    <text class="q" x="492" y="57">con su cuenta, rol y vencimiento;</text>
+    <text class="q" x="492" y="70">el front lo manda en cada petición</text>
+
+    <path class="ln" d="M200,50 L238,50" marker-end="url(#fl)"/>
+    <path class="ln" d="M440,50 L478,50" marker-end="url(#fl)"/>
+    <rect class="err" x="240" y="94" width="200" height="28" rx="4"/>
+    <text class="te" x="340" y="112" text-anchor="middle">401 credenciales inválidas · 403 bloqueada</text>
+    <path class="lr" d="M340,76 L340,92" marker-end="url(#fr)"/>
+
+    <!-- ===== B. Subir un envío ===== -->
+    <text class="h" x="0" y="160">B · SUBIR UN ENVÍO Y VER SU VEREDICTO</text>
+
+    <rect class="usr" x="0" y="172" width="400" height="48" rx="5"/>
+    <circle fill="#1F1B18" cx="20" cy="196" r="10"/><text class="numt" x="20" y="200" text-anchor="middle">1</text>
+    <text class="t" x="40" y="192">El alumno escribe su solución en Python 3 y pulsa Enviar</text>
+    <text class="c" x="40" y="207">genera un intentoId · POST /api/envios con el token</text>
+
+    <rect class="paso" x="0" y="240" width="400" height="48" rx="5"/>
+    <circle fill="#D9A21E" cx="20" cy="264" r="10"/><text class="numt" x="20" y="268" text-anchor="middle">2</text>
+    <text class="t" x="40" y="260">La entrada valida el token antes de pasar la petición</text>
+    <text class="c" x="40" y="275">nginx → gateway (firma) → identidad (bloqueo, revocación)</text>
+    <rect class="err" x="430" y="240" width="250" height="48" rx="4"/>
+    <text class="te" x="442" y="258">Sin token o revocado: 401. identidad o envios</text>
+    <text class="te" x="442" y="271">no responden: 503 con el nombre del servicio.</text>
+    <text class="te" x="442" y="284">El front muestra el aviso y su id de correlación</text>
+    <path class="lr" d="M400,264 L428,264" marker-end="url(#fr)"/>
+
+    <rect class="paso" x="0" y="308" width="400" height="48" rx="5"/>
+    <circle fill="#1F1B18" cx="20" cy="332" r="10"/><text class="numt" x="20" y="336" text-anchor="middle">3</text>
+    <text class="t" x="40" y="328">envios valida otra vez, guarda el envío y responde "recibido"</text>
+    <text class="c" x="40" y="343">envios → identidad · INSERT EN_COLA · 201 al front</text>
+    <rect class="err" x="430" y="308" width="250" height="48" rx="4"/>
+    <text class="te" x="442" y="326">Reintento con el mismo intentoId: 200 con</text>
+    <text class="te" x="442" y="339">el envío que ya existía. No se duplica ni</text>
+    <text class="te" x="442" y="352">se cobra penalización</text>
+    <path class="lr" d="M400,332 L428,332" marker-end="url(#fr)"/>
+
+    <rect class="paso" x="0" y="376" width="400" height="48" rx="5"/>
+    <circle fill="#5E7D32" cx="20" cy="400" r="10"/><text class="numt" x="20" y="404" text-anchor="middle">4</text>
+    <text class="t" x="40" y="396">envios publica el número del envío en la cola</text>
+    <text class="c" x="40" y="411">envios → RabbitMQ · espera la confirmación del broker</text>
+    <rect class="err" x="430" y="376" width="250" height="48" rx="4"/>
+    <text class="te" x="442" y="394">Sin confirmación, o envios cae entre</text>
+    <text class="te" x="442" y="407">guardar y publicar: el barrido de envios</text>
+    <text class="te" x="442" y="420">lo vuelve a publicar más tarde</text>
+    <path class="lr" d="M400,400 L428,400" marker-end="url(#fr)"/>
+
+    <rect class="paso" x="0" y="444" width="400" height="48" rx="5"/>
+    <circle fill="#1F1B18" cx="20" cy="468" r="10"/><text class="numt" x="20" y="472" text-anchor="middle">5</text>
+    <text class="t" x="40" y="464">Un worker toma el envío con un lease y corre los casos</text>
+    <text class="c" x="40" y="479">RabbitMQ → evaluacion · lease · Python 3 con límite</text>
+    <rect class="err" x="430" y="444" width="250" height="48" rx="4"/>
+    <text class="te" x="442" y="462">El worker muere: vence su lease y otro lo</text>
+    <text class="te" x="442" y="475">retoma. Tras 3 tomas sin resultado queda</text>
+    <text class="te" x="442" y="488">ERROR_SERVIDOR, que no penaliza</text>
+    <path class="lr" d="M400,468 L428,468" marker-end="url(#fr)"/>
+
+    <rect class="paso" x="0" y="512" width="400" height="48" rx="5"/>
+    <circle fill="#C4501F" cx="20" cy="536" r="10"/><text class="numt" x="20" y="540" text-anchor="middle">6</text>
+    <text class="t" x="40" y="532">Guarda un solo resultado y confirma el mensaje</text>
+    <text class="c" x="40" y="547">resultado único en PostgreSQL · ack a RabbitMQ</text>
+    <rect class="err" x="430" y="512" width="250" height="48" rx="4"/>
+    <text class="te" x="442" y="530">Mensaje ilegible o con más de 3 entregas:</text>
+    <text class="te" x="442" y="543">va a la cola de mensajes muertos</text>
+    <text class="te" x="442" y="556">envios.evaluacion.dlq</text>
+    <path class="lr" d="M400,536 L428,536" marker-end="url(#fr)"/>
+
+    <rect class="usr" x="0" y="580" width="400" height="48" rx="5"/>
+    <circle fill="#1F1B18" cx="20" cy="604" r="10"/><text class="numt" x="20" y="608" text-anchor="middle">7</text>
+    <text class="t" x="40" y="600">El alumno ve: recibido, en cola, evaluando y el veredicto</text>
+    <text class="c" x="40" y="615">sondea GET /api/envios/{id} cada segundo</text>
+
+    <path class="ln" d="M200,220 L200,238" marker-end="url(#fl)"/>
+    <path class="ln" d="M200,288 L200,306" marker-end="url(#fl)"/>
+    <path class="ln" d="M200,356 L200,374" marker-end="url(#fl)"/>
+    <path class="ln" d="M200,424 L200,442" marker-end="url(#fl)"/>
+    <path class="ln" d="M200,492 L200,510" marker-end="url(#fl)"/>
+    <path class="ln" d="M200,560 L200,578" marker-end="url(#fl)"/>
+
+    <!-- ===== C. Tabla ===== -->
+    <text class="h" x="0" y="668">C · CONSULTAR LA TABLA DE POSICIONES</text>
+    <rect class="usr" x="0" y="680" width="200" height="52" rx="5"/>
+    <text class="t" x="12" y="701">El alumno abre la tabla</text>
+    <text class="t" x="12" y="717">del concurso activo</text>
+
+    <rect class="paso" x="240" y="680" width="200" height="52" rx="5"/>
+    <text class="t" x="252" y="699">GET .../activo/tabla</text>
+    <text class="c" x="252" y="713">nginx → gateway → concursos</text>
+    <text class="q" x="252" y="726">ruta pública, sin token</text>
+
+    <rect class="paso" x="480" y="680" width="200" height="52" rx="5"/>
+    <text class="t" x="492" y="699">concursos la calcula al vuelo</text>
+    <text class="q" x="492" y="713">lee envíos y resultados en PostgreSQL;</text>
+    <text class="q" x="492" y="726">solo cuentas con rol de alumno</text>
+
+    <path class="ln" d="M200,706 L238,706" marker-end="url(#fl)"/>
+    <path class="ln" d="M440,706 L478,706" marker-end="url(#fl)"/>
+
+    <text class="q" x="0" y="762">Orden: problemas resueltos, luego penalización (minuto de la aceptación más 5 minutos por cada fallo previo)</text>
+    <text class="q" x="0" y="776">y, si persiste el empate, la hora del último envío aceptado. Los envíos con ERROR_SERVIDOR no cuentan.</text>
+  </svg>
+  <figcaption>Figura 1. Crema: lo que hace el alumno. Blanco: lo que hace el sistema. Rojo: qué pasa cuando algo falla.</figcaption>
+  </figure>
+</section>
+
+<!-- ============================================================ 3. ARQUITECTURA -->
+<section class="seccion">
+  <div class="kicker">DN-03 · Diagrama de arquitectura</div>
+  <h2>Una sola puerta y cuatro servicios detrás</h2>
+  <p>Los contenedores que levanta el <code>docker-compose.yml</code> de <code>02-separacion</code> y cómo se comunican.</p>
+
+  <figure>
+  <svg viewBox="0 0 680 330" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#8F847B"/>
+      </marker>
+      <filter id="sombra" x="-10%" y="-10%" width="120%" height="140%">
+        <feDropShadow dx="0" dy="1.2" stdDeviation="1" flood-color="#000" flood-opacity="0.12"/>
+      </filter>
+    </defs>
+    <style>
+      text { font-family: Bahnschrift, "Segoe UI", sans-serif; }
+      .t { font-size: 13px; font-weight: 600; fill: #1F1B18; }
+      .c { font-size: 9px; fill: #5C524B; font-family: Consolas, monospace; }
+      .e { font-size: 9px; fill: #8F847B; font-family: Consolas, monospace; }
+      .svc { fill: #ffffff; stroke: #DDD6CE; stroke-width: 1; }
+      .inf { fill: #E8CF9B; }
+      .ext { fill: #F5F2EE; stroke: #DDD6CE; stroke-width: 1; }
+      .ln { stroke: #8F847B; stroke-width: 1.3; fill: none; }
+      .ld { stroke: #8F847B; stroke-width: 1.2; fill: none; stroke-dasharray: 5 4; }
+    </style>
+
+    <!-- Navegador y nginx -->
+    <rect class="ext" x="0" y="130" width="84" height="46" rx="4"/>
+    <text class="t" x="42" y="150" text-anchor="middle">Navegador</text>
+    <text class="c" x="42" y="165" text-anchor="middle">front</text>
+    <rect class="inf" x="104" y="130" width="84" height="46" rx="4"/>
+    <text class="t" x="146" y="150" text-anchor="middle">nginx</text>
+    <text class="c" x="146" y="165" text-anchor="middle">least_conn</text>
+    <path class="ln" d="M84,153 L102,153" marker-end="url(#a)"/>
+
+    <!-- Eureka y gateway -->
+    <rect class="inf" x="216" y="8" width="96" height="44" rx="4"/>
+    <text class="t" x="264" y="27" text-anchor="middle">Eureka</text>
+    <text class="c" x="264" y="42" text-anchor="middle">directorio</text>
+
+    <rect class="svc" filter="url(#sombra)" x="216" y="92" width="96" height="44" rx="4"/>
+    <text class="t" x="264" y="111" text-anchor="middle">gateway</text>
+    <text class="c" x="264" y="126" text-anchor="middle">réplica 1</text>
+    <rect class="svc" filter="url(#sombra)" x="216" y="168" width="96" height="44" rx="4"/>
+    <text class="t" x="264" y="187" text-anchor="middle">gateway</text>
+    <text class="c" x="264" y="202" text-anchor="middle">réplica 2</text>
+
+    <path class="ln" d="M188,145 L214,118" marker-end="url(#a)"/>
+    <path class="ln" d="M188,161 L214,186" marker-end="url(#a)"/>
+    <path class="ld" d="M264,54 L264,90" marker-start="url(#a)" marker-end="url(#a)"/>
+    <path class="ld" d="M312,30 L400,30 L400,70" marker-end="url(#a)"/>
+    <text class="e" x="318" y="23">registro y latidos</text>
+
+    <!-- servicios -->
+    <rect class="svc" filter="url(#sombra)" x="342" y="72" width="116" height="44" rx="4"/>
+    <text class="t" x="400" y="91" text-anchor="middle">identidad</text>
+    <text class="c" x="400" y="106" text-anchor="middle">sesión y cuentas</text>
+    <rect class="svc" filter="url(#sombra)" x="342" y="130" width="116" height="44" rx="4"/>
+    <text class="t" x="400" y="149" text-anchor="middle">envios</text>
+    <text class="c" x="400" y="164" text-anchor="middle">recibe y guarda</text>
+    <rect class="svc" filter="url(#sombra)" x="342" y="188" width="116" height="44" rx="4"/>
+    <text class="t" x="400" y="207" text-anchor="middle">concursos</text>
+    <text class="c" x="400" y="222" text-anchor="middle">problemas y tabla</text>
+
+    <path class="ln" d="M312,114 L327,114"/>
+    <path class="ln" d="M312,190 L327,190"/>
+    <path class="ln" d="M327,94 L327,210"/>
+    <path class="ln" d="M327,94 L340,94" marker-end="url(#a)"/>
+    <path class="ln" d="M327,152 L340,152" marker-end="url(#a)"/>
+    <path class="ln" d="M327,210 L340,210" marker-end="url(#a)"/>
+
+    <!-- cola y evaluacion -->
+    <rect class="inf" x="478" y="130" width="88" height="44" rx="4"/>
+    <text class="t" x="522" y="149" text-anchor="middle">RabbitMQ</text>
+    <text class="c" x="522" y="164" text-anchor="middle">cola de envíos</text>
+    <path class="ln" d="M458,152 L476,152" marker-end="url(#a)"/>
+
+    <rect class="svc" x="585" y="125" width="92" height="44" rx="4"/>
+    <rect class="svc" filter="url(#sombra)" x="580" y="130" width="92" height="44" rx="4"/>
+    <text class="t" x="626" y="149" text-anchor="middle">evaluacion</text>
+    <text class="c" x="626" y="164" text-anchor="middle">2 contenedores</text>
+    <path class="ln" d="M566,152 L578,152" marker-end="url(#a)"/>
+
+    <!-- PostgreSQL -->
+    <rect fill="#2A2420" x="342" y="272" width="335" height="34" rx="4"/>
+    <text x="440" y="294" text-anchor="middle" font-size="13" font-weight="600" fill="#ffffff">PostgreSQL</text>
+    <text x="560" y="293" text-anchor="middle" font-size="9.5" fill="#E8CF9B" font-family="Consolas, monospace">la única fuente de verdad</text>
+    <path class="ln" d="M400,232 L400,270" marker-end="url(#a)"/>
+    <path class="ln" d="M626,174 L626,270" marker-end="url(#a)"/>
+
+    <!-- leyenda -->
+    <rect class="svc" x="0" y="282" width="18" height="12" rx="2"/>
+    <text class="c" x="26" y="292">servicio</text>
+    <rect class="inf" x="90" y="282" width="18" height="12" rx="2"/>
+    <text class="c" x="116" y="292">infraestructura</text>
+  </svg>
+  <figcaption>Figura 2. Todo entra por una sola puerta, y el estado vive en un solo lugar.</figcaption>
+  </figure>
+
+  <h3>Cómo entran las peticiones</h3>
+  <ul>
+    <li><b>nginx</b> es el único contenedor con el puerto de la aplicación publicado (<code>8080</code>). Reparte entre las dos réplicas del gateway por conexiones activas. Si una réplica no contesta, la petición pasa a la otra y la caída se deja de usar 10 s. El front lo sirve el contenedor <code>app</code>, la aplicación de la etapa 1 con su evaluación apagada, y nginx solo le manda esas rutas exactas.</li>
+    <li><b>El gateway</b> valida el token, quita las cabeceras <code>X-Usuario-*</code> que mande el cliente y agrega las suyas con la cuenta ya verificada. Busca cada servicio por nombre en Eureka y reparte entre sus instancias con Spring Cloud LoadBalancer.</li>
+    <li><b>Eureka:</b> se registran <code>gateway</code>, <code>identidad</code>, <code>concursos</code> y <code>envios</code>, que renuevan su registro cada 5 s; el registro vence a los 15 s. <code>evaluacion</code> no se registra porque no recibe peticiones: toma su trabajo de la cola.</li>
+  </ul>
+
+  <h3>Cómo se comunican las partes</h3>
+  <ul>
+    <li><b>Del cliente a los servicios:</b> HTTP, siempre por nginx y el gateway.</li>
+    <li><b>De servicio a servicio por HTTP</b> hay una sola llamada: el gateway y <code>envios</code> consultan <code>GET /api/auth/validar</code> en <code>identidad</code>.</li>
+    <li><b>Entre <code>envios</code> y <code>evaluacion</code> no hay HTTP.</b> <code>envios</code> publica <code>{"envioId": N}</code> en RabbitMQ y <code>evaluacion</code> lo consume. El mensaje solo avisa qué envío revisar. La entrega es "al menos una vez", y el resultado único por envío hace que repetirla no cuente doble.</li>
+    <li><b>Id de correlación:</b> nginx genera un id por petición y el gateway lo propaga. <code>identidad</code>, <code>envios</code> y <code>concursos</code> lo escriben en cada línea de log, y el front lo muestra en sus avisos de error.</li>
+  </ul>
+
+  <h3>Cada dato tiene un solo dueño</h3>
+  <p>Una sola instancia de PostgreSQL 17, con volumen. Cada tabla tiene un solo servicio que escribe en ella; los demás solo la leen. Cada servicio aplica sus migraciones con Flyway al arrancar. RabbitMQ y Eureka no son fuente de verdad: la cola se vuelve a llenar con el barrido de <code>envios</code> y la lista de instancias se reconstruye con las renovaciones.</p>
+  <table class="corta">
+    <tr><th>Dato</th><th>Dueño · escribe</th><th>Lo leen</th></tr>
+    <tr><td>Cuentas y tokens revocados</td><td><span class="duenio">identidad</span></td><td>envios y la tabla de posiciones</td></tr>
+    <tr><td>Concursos, problemas y casos de prueba</td><td><span class="duenio">concursos</span></td><td>envios, evaluacion y la tabla</td></tr>
+    <tr><td>Envíos: código, intento, hora de llegada y estado</td><td><span class="duenio">envios</span></td><td>evaluacion y la tabla</td></tr>
+    <tr><td>Leases de evaluación y resultados</td><td><span class="duenio">evaluacion</span></td><td>envios y la tabla</td></tr>
+    <tr><td>Tabla de posiciones (sin tabla propia)</td><td><span class="duenio">concursos la calcula</span></td><td>el front</td></tr>
+  </table>
+  <p class="lema">Ningún servicio escribe en la tabla de otro: si necesita un dato ajeno, pide el cambio al dueño.</p>
+</section>
+
+<!-- ============================================================ 4. DECISIONES -->
+<section class="continua">
+  <div class="junto">
+  <div class="kicker">DN-04 · Decisiones</div>
+  <h2>Decisiones y lo que dejamos atrás</h2>
+  <p>Las decisiones que más pesan en el sistema, con la alternativa que descartamos y el costo que aceptamos al elegir. Todas, con su historia, están en <code>docs/PRD.md</code>.</p>
+
+  <div class="decision">
+    <h3><span class="num">01</span>"Recibido" solo después de guardar en PostgreSQL</h3>
+    <dl>
+      <dt><span class="sello verde">Elegimos</span></dt><dd>Responder al alumno solo cuando el envío ya está en disco. El cliente genera un <code>intentoId</code> y un reintento con el mismo id devuelve el mismo envío.</dd>
+      <dt><span class="sello rojo">Descartado</span></dt><dd>Responder antes de guardar, o dejar el envío solo en la cola; detectar duplicados comparando el código dentro de una ventana de tiempo.</dd>
+      <dt><span class="sello oxido">Dejamos atrás</span></dt><dd>Disponibilidad: si la base no responde, no se acepta ningún envío. Cada subida espera a la escritura en disco.</dd>
+    </dl>
+  </div>
+  </div>
+
+  <div class="decision">
+    <h3><span class="num">02</span>RabbitMQ entre envíos y evaluación, con el estado en PostgreSQL</h3>
+    <dl>
+      <dt><span class="sello verde">Elegimos</span></dt><dd>Una cola quorum de RabbitMQ que solo lleva el número del envío. El estado y el resultado viven en PostgreSQL.</dd>
+      <dt><span class="sello rojo">Descartado</span></dt><dd>Kafka, que es un log para releer eventos y no maneja reintentos por envío; usar la cola como única fuente de estado; el patrón outbox con una tabla extra.</dd>
+      <dt><span class="sello oxido">Dejamos atrás</span></dt><dd>Una escritura atómica: guardar y publicar son dos pasos. Si <code>envios</code> cae entre los dos, el envío espera a que un barrido periódico lo vuelva a publicar.</dd>
+    </dl>
+  </div>
+
+  <div class="decision">
+    <h3><span class="num">03</span>Manda el lease, no la confirmación de RabbitMQ</h3>
+    <dl>
+      <dt><span class="sello verde">Elegimos</span></dt><dd>El worker toma un lease con vencimiento en PostgreSQL y confirma el mensaje solo después de guardar el resultado. Si recibe un envío con un lease ajeno vigente, espera a que venza. Un envío se toma 3 veces como máximo y después queda con <code>ERROR_SERVIDOR</code>, que no penaliza.</dd>
+      <dt><span class="sello rojo">Descartado</span></dt><dd>Confirmar al recibir, porque un worker caído perdería el envío; rechazar el mensaje cuando hay un lease ajeno, porque cada rechazo gasta una entrega y lo mandaría a mensajes muertos sin evaluarlo.</dd>
+      <dt><span class="sello oxido">Dejamos atrás</span></dt><dd>Rapidez en la recuperación: si un worker muere, el envío espera a que venza su lease (de 24 a 25 s en la demo). El lease es fijo, sin renovación.</dd>
+    </dl>
+  </div>
+
+  <div class="decision">
+    <h3><span class="num">04</span>Gateway sin estado en 2 réplicas, con nginx delante y Eureka como directorio</h3>
+    <dl>
+      <dt><span class="sello verde">Elegimos</span></dt><dd>Spring Cloud Gateway en 2 réplicas, nginx con <code>least_conn</code> como balanceador de entrada y Eureka para encontrar los servicios por nombre. El gateway no guarda nada, así que cualquier réplica atiende a cualquier alumno.</dd>
+      <dt><span class="sello rojo">Descartado</span></dt><dd>Un solo gateway; un gateway con maestro y consenso; el DNS interno de Docker como directorio, que reparte por turnos, no revisa la salud y deja que los clientes guarden la lista.</dd>
+      <dt><span class="sello oxido">Dejamos atrás</span></dt><dd>nginx y Eureka corren en un solo contenedor cada uno. nginx aprende las direcciones del gateway al arrancar, así que hay que reiniciarlo si se recrean las réplicas.</dd>
+    </dl>
+  </div>
+
+  <div class="decision">
+    <h3><span class="num">05</span>El token se valida dos veces y, si identidad no responde, se rechaza</h3>
+    <dl>
+      <dt><span class="sello verde">Elegimos</span></dt><dd>El gateway y <code>envios</code> revisan la firma del JWT y le preguntan a <code>identidad</code> si la cuenta está bloqueada o el token revocado. Sin respuesta de <code>identidad</code>, responden 503.</dd>
+      <dt><span class="sello rojo">Descartado</span></dt><dd>Revisar solo la firma localmente, porque un token revocado seguiría sirviendo hasta vencer; aceptar la petición si <code>identidad</code> no contesta.</dd>
+      <dt><span class="sello oxido">Dejamos atrás</span></dt><dd>Si <code>identidad</code> cae, nadie puede enviar. Es consistencia sobre disponibilidad: preferimos detener los envíos a dejar pasar a una cuenta bloqueada.</dd>
+    </dl>
+  </div>
+
+  <div class="decision">
+    <h3><span class="num">06</span>Una base compartida, con un solo escritor por tabla</h3>
+    <dl>
+      <dt><span class="sello verde">Elegimos</span></dt><dd>Todos los servicios usan la misma instancia de PostgreSQL. Cada uno escribe solo sus tablas y aplica sus propias migraciones al arrancar.</dd>
+      <dt><span class="sello rojo">Descartado</span></dt><dd>Una base por servicio, con llamadas HTTP para cada lectura ajena; un esquema separado por servicio; un contenedor aparte que migre antes que todos.</dd>
+      <dt><span class="sello oxido">Dejamos atrás</span></dt><dd>Independencia entre servicios: comparten el esquema y una caída de la base los detiene a todos. A cambio, reutilizamos las migraciones de la etapa 1 sin duplicar datos.</dd>
+    </dl>
+  </div>
+
+  <div class="decision">
+    <h3><span class="num">07</span>Circuit breaker por servicio que solo cuenta las peticiones que no llegaron</h3>
+    <dl>
+      <dt><span class="sello verde">Elegimos</span></dt><dd>Un circuito por servicio destino en el gateway (Resilience4j), con 2 s para conectar y 7 s para responder. Cuenta como falla una conexión rechazada, un tiempo agotado o un servicio sin instancias. Abierto, responde 503 al momento con el nombre del servicio.</dd>
+      <dt><span class="sello rojo">Descartado</span></dt><dd>Contar también los 5xx que responde el servicio, porque <code>envios</code> responde 503 cuando <code>identidad</code> cae y eso abriría el circuito de un servicio sano; un circuito compartido entre las réplicas.</dd>
+      <dt><span class="sello oxido">Dejamos atrás</span></dt><dd>Cada réplica lleva su propia cuenta de fallas, así que el circuito tarda un poco más en abrir en las dos.</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- ============================================================ 5. FALLAS -->
+<section class="seccion">
+  <div class="kicker">DN-05 · Manejo de fallas</div>
+  <h2>Rompemos cosas a propósito</h2>
+  <p>Medido el 28/11/2026 con el Compose de la etapa 2, desde cero, en una computadora con Docker Desktop. Los tres primeros casos los provoca <code>scripts/demo_fallas.py</code> sobre los contenedores reales y comprueba el resultado. Las salidas completas están en <code>docs/evidencia/</code>.</p>
+
+  <table>
+    <tr><th style="width:21%">Qué se cae</th><th style="width:46%">Qué pasa y por qué</th><th>Medido</th></tr>
+    <tr>
+      <td><b>Un worker</b> a media evaluación (<code>docker kill</code>)</td>
+      <td>No confirmó el mensaje, así que RabbitMQ se lo entrega a otro worker. Ese worker espera a que venza el lease del caído, lo toma como toma 2 y guarda el resultado. La unicidad de <code>resultados</code> impide que cuente dos veces.</td>
+      <td><code>ACCEPTED</code> entre 24 y 25 s después del kill, con un solo resultado, en tres corridas</td>
+    </tr>
+    <tr>
+      <td><b>Una réplica del gateway</b> (<code>docker stop</code>)</td>
+      <td>nginx no logra conectar con ella, pasa la petición a la otra réplica y deja de usar la caída durante 10 s.</td>
+      <td>8 de 8 peticiones con HTTP 200, en 10 de 10 corridas. A lo más una por corrida tardó cerca de 1 s</td>
+    </tr>
+    <tr>
+      <td><b>Una instancia registrada</b>, sin darse de baja (<code>docker kill</code>)</td>
+      <td>Deja de renovar su registro y Eureka la saca al vencer. Bajamos los tiempos por omisión (30 y 90 s) a 5 y 15 s y apagamos la auto-preservación.</td>
+      <td>Dejó de figurar <code>UP</code> entre 30 y 34 s después, en tres corridas</td>
+    </tr>
+    <tr>
+      <td><b>Un servicio completo</b> (<code>concursos</code>)</td>
+      <td>Su circuito en el gateway abre y responde 503 al momento, con un JSON que dice qué servicio falta. Las demás rutas siguen atendiendo.</td>
+      <td>2 s por petición hasta que abrió (8 peticiones entre las dos réplicas), después 7 ms. 200 de nuevo a los 11 s de arrancarlo</td>
+    </tr>
+    <tr>
+      <td><b>Un mensaje</b> que <code>evaluacion</code> no puede leer</td>
+      <td>Lo rechaza y RabbitMQ lo manda a <code>envios.evaluacion.dlq</code>. El límite de 3 entregas de la cola quorum hace lo mismo con un mensaje que nadie logra procesar.</td>
+      <td>Comprobado con un mensaje sin <code>envioId</code> publicado a mano</td>
+    </tr>
+    <tr>
+      <td><b><code>identidad</code></b></td>
+      <td>El gateway y <code>envios</code> no aceptan nada sin validar: las rutas con token responden 503. Las públicas, como la tabla, siguen.</td>
+      <td>Cubierto por pruebas; no se midió el tiempo</td>
+    </tr>
+    <tr>
+      <td><b>RabbitMQ</b>, entre guardar y publicar</td>
+      <td>El envío ya está guardado. El barrido de <code>envios</code> vuelve a publicar los que no tienen confirmación del broker, con un tope de publicaciones.</td>
+      <td>Cubierto por pruebas; no se midió el tiempo</td>
+    </tr>
+    <tr>
+      <td><b>Eureka</b></td>
+      <td>El gateway sigue con la última lista que guardó. No ve instancias nuevas hasta que Eureka vuelve.</td>
+      <td>No se probó en la corrida final</td>
+    </tr>
+    <tr>
+      <td><b>nginx, PostgreSQL o la computadora</b></td>
+      <td>No hay entrada o no hay datos hasta que vuelvan. Lo ya guardado sobrevive: los envíos sin resultado se retoman y los resultados no se duplican.</td>
+      <td>Riesgo declarado</td>
+    </tr>
+  </table>
+
+  <h3>Cuando algo falla, el usuario lo sabe</h3>
+  <p>El front centraliza sus llamadas en una sola función, que manda el token y distingue la falla de red, el tiempo agotado, el 401 y los 502, 503 y 504. Ante una falla muestra un aviso con el código y el id de correlación de esa petición. Con ese id se sigue la petición en los logs, de nginx al servicio que falló:</p>
+<pre><code><span class="c">$</span> docker compose logs nginx gateway envios | grep &lt;id&gt;</code></pre>
+  <p>La vista del estado de los servicios consulta la salud de cada uno y marca el estado global como <code>DEGRADADO</code> si alguno no responde.</p>
+
+  <h3>Riesgos declarados</h3>
+  <ul>
+    <li><b>Código sin sandbox.</b> El código del alumno corre como proceso hijo de <code>evaluacion</code>: sin root, en un directorio temporal, sin variables de entorno y con límite de tiempo, pero sin contenedor propio ni límite de memoria. No se presenta como condición de producción.</li>
+    <li><b>Una sola máquina.</b> La redundancia está en el gateway y en los workers. PostgreSQL, nginx, Eureka y RabbitMQ tienen una sola instancia.</li>
+    <li><b>Accepted solo con el subconjunto.</b> En vivo se corren solo los casos del marcador provisional y no hay evaluación final. Un envío que falla solo un caso privado queda como Accepted.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 6. LEVANTARLO -->
+<section class="continua">
+  <div class="kicker">DN-06 · Cómo levantarlo</div>
+  <h2>Cómo levantarlo y probarlo</h2>
+  <p>Requisito: Docker con Docker Compose. No hace falta Java ni Maven: cada servicio se compila dentro de Docker. Para los scripts hace falta Python 3; en Windows el comando es <code>python</code>.</p>
+
+  <h3>Levantar</h3>
+<pre><code><span class="c">$</span> git clone https://github.com/Delta2904/sd-2027-1-distrinubs.git
+<span class="c">$</span> cd sd-2027-1-distrinubs
+<span class="c">$</span> git checkout 02-cierre
+<span class="c">$</span> cp .env.ejemplo .env          <span class="c"># en PowerShell: Copy-Item .env.ejemplo .env</span>
+<span class="c">$</span> docker compose up -d --build
+<span class="c">$</span> docker compose ps             <span class="c"># los 12 contenedores deben decir healthy</span></code></pre>
+  <p>El <code>.env</code> trae el secreto de los tokens y las contraseñas de la siembra, y no se sube al repositorio. Al arrancar, cada servicio aplica sus migraciones, <code>concursos</code> siembra el concurso de demo e <code>identidad</code> siembra las cuentas. No hay pasos manuales.</p>
+
+  <h3>Probar</h3>
+  <ol>
+    <li><b>Front:</b> abrir <code>http://localhost:8080</code> y entrar como <code>alumno1</code> (hay de <code>alumno1</code> a <code>alumno5</code>) con la contraseña <code>SIEMBRA_CONTRASENA_DEMO</code> del <code>.env</code>. Subir una solución y ver el veredicto y la tabla.</li>
+    <li><b>Recorrido completo por la API:</b> concurso, inicio de sesión, envío con reintento, Wrong Answer, Accepted y tabla.
+<pre><code><span class="c">$</span> python3 scripts/demo.py --contrasena &lt;contraseña&gt;</code></pre></li>
+    <li><b>Demo de fallas:</b> mata al worker que evalúa un envío, apaga una réplica del gateway y mata una instancia registrada en Eureka. Comprueba cada caso y al terminar vuelve a arrancar lo que mató. Antes de repetirla hay que esperar a que todo vuelva a <code>healthy</code> y unos 20 s más.
+<pre><code><span class="c">$</span> pip install psycopg2-binary
+<span class="c">$</span> python3 scripts/demo_fallas.py --todos --contrasena &lt;contraseña&gt;</code></pre></li>
+    <li><b>Directorio y cola:</b> Eureka en <code>http://localhost:8761</code> y la consola de RabbitMQ en <code>http://localhost:15672</code>. Los dos puertos solo escuchan en esta computadora.</li>
+    <li><b>Más workers:</b> <code>docker compose up -d --scale evaluacion=3</code>. Para empezar de cero, <code>docker compose down -v</code> borra los volúmenes de la base y de la cola.</li>
+  </ol>
+
+  <h3>Pruebas automáticas</h3>
+  <p>Cada módulo corre sus pruebas dentro de Docker con JDK 21; el comando está en el README de cada servicio. Las de concurrencia del lease corren contra un PostgreSQL real embebido.</p>
+  <table class="corta">
+    <tr><th>Módulo</th><th style="text-align:right">Pruebas</th><th>Resultado el 28/11/2026</th></tr>
+    <tr><td><code>servicios/gateway</code></td><td class="n">19</td><td>Pasan</td></tr>
+    <tr><td><code>servicios/identidad</code></td><td class="n">20</td><td>Pasan</td></tr>
+    <tr><td><code>servicios/envios</code></td><td class="n">23</td><td>Pasan</td></tr>
+    <tr><td><code>servicios/evaluacion</code></td><td class="n">17</td><td>Pasan</td></tr>
+    <tr><td><code>servicios/concursos</code></td><td class="n">10</td><td>Pasan</td></tr>
+    <tr><td><code>servicios/eureka</code></td><td class="n">4</td><td>Pasan</td></tr>
+    <tr><td>Aplicación de la etapa 1</td><td class="n">31</td><td>Pasan</td></tr>
+    <tr><td><b>Total</b></td><td class="n"><b>124</b></td><td></td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ 7. QUÉ FALTA -->
+<section class="seccion">
+  <div class="kicker">DN-07 · Lo que sigue</div>
+  <h2>Qué falta y qué haríamos distinto</h2>
+
+  <h3>Qué falta</h3>
+  <table>
+    <tr><th style="width:31%">Pieza</th><th>Estado al cierre</th></tr>
+    <tr><td><b><code>marcador</code> con Redis</b></td><td>No existe. La tabla la calcula <code>concursos</code> en cada consulta, leyendo PostgreSQL. El gateway ya tiene la ruta <code>/api/marcador/**</code>, que responde el 503 del circuito</td></tr>
+    <tr><td><b>C++, C, Java y JavaScript</b></td><td>El esquema y el front ya los contemplan, pero <code>envios</code> los rechaza y <code>evaluacion</code> solo ejecuta Python 3. Faltan los compiladores y el paso de compilación con su propio tope</td></tr>
+    <tr><td><b>Sandbox por envío y límite de memoria</b></td><td>El límite se guarda en el problema y no se aplica. El código corre sin contenedor propio</td></tr>
+    <tr><td><b>Renovación de lease y evaluación final</b></td><td>El lease es fijo. En vivo solo corren los casos del marcador provisional</td></tr>
+    <tr><td><b>Consumidor de mensajes muertos</b></td><td>La cola recibe los mensajes, pero nadie la lee ni la muestra a los organizadores</td></tr>
+    <tr><td><b>Prueba de carga contra los servicios</b></td><td><code>scripts/carga.py</code> no inicia sesión. El número que hay es el de la etapa 1: con 200 alumnos y 800 envíos de golpe, el retraso máximo del marcador fue de 104 s con 1 worker, 44 s con 2 y 21 s con 4, contra un límite de 300 s</td></tr>
+    <tr><td><b>Id de correlación más allá de HTTP</b></td><td>No viaja en el mensaje de RabbitMQ: <code>evaluacion</code> registra el número de envío</td></tr>
+    <tr><td><b>Interfaz de organizador y de administrador</b></td><td>El concurso lo carga la siembra y las cuentas se administran por la API</td></tr>
+    <tr><td><b>Front fuera del monolito</b></td><td>El front y la vista de estado siguen en el contenedor <code>app</code>, la aplicación de la etapa 1 con su evaluación apagada</td></tr>
+  </table>
+  <p class="lema">Nada de esto cambia la promesa: ningún envío se pierde ni cuenta dos veces.</p>
+
+  <h3>Qué haríamos distinto</h3>
+  <ul>
+    <li><b>Integrar en Compose desde el primer día de la etapa 2.</b> Cada servicio se probó por separado y el Compose completo llegó el día de la entrega, cuando el plan lo tenía para el 25/11. Varias fallas solo aparecieron al juntar todo: nginx volvía a consultar el DNS y una petición a la réplica apagada terminaba en 504. Con el Compose desde el inicio, la demo de fallas habría corrido días antes.</li>
+    <li><b>Fijar los contratos con pruebas, no solo en una tabla.</b> Acordamos los claims del token, las cabeceras y el mensaje de la cola en el plan, pero hubo que alinearlos en las revisiones (por ejemplo, el nombre de la cabecera del usuario). Una prueba de contrato compartida entre el gateway, <code>envios</code> e <code>identidad</code> lo habría detectado al momento.</li>
+    <li><b>Pull requests más chicos y más seguidos.</b> Se integraron ramas grandes en los últimos días, y eso concentró la integración y las correcciones en pocas manos. Con cambios chicos, cada quien integra su parte y la revisión cruzada es más fácil.</li>
+    <li><b>Sacar el front del monolito al separar.</b> Dejarlo en la aplicación de la etapa 1 nos obligó a que nginx le pasara solo rutas exactas, para no exponer las rutas de envíos sin token. Un contenedor propio para los archivos estáticos habría sido más simple.</li>
+    <li><b>Mantener los scripts al día con cada cambio.</b> Al llegar la autenticación, <code>scripts/carga.py</code> dejó de servir y no repetimos la prueba de carga contra los servicios. Un script de prueba cuenta como parte de la pieza que prueba.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 8. QUIÉN HIZO QUÉ -->
+<section class="continua">
+<div class="junto">
+  <div class="kicker">DN-08 · El equipo</div>
+  <h2>Cuatro personas, un sistema</h2>
+  <p>El reparto es el de <code>docs/PLAN.md</code>: cada quien fue dueño de su área completa (código, pruebas, Dockerfile y su parte del README) y defiende un tema. Varios commits de integración y de correcciones tras la revisión de los pull requests quedaron a nombre de Emiliano, que integró las ramas personales en <code>02-separacion</code>. La parte de cada quien es la que marca el plan.</p>
+
+  <article class="persona">
+    <header>
+      <div class="avatar ciruela">EC</div>
+      <div><b>Victor Emiliano Calderón Gutiérrez</b><span>@Delta2904 · coordina el proyecto</span></div>
+      <div class="area"><code>evaluacion</code>, nginx, Eureka, el <code>docker-compose.yml</code>, el circuit breaker y la integración</div>
+    </header>
+    <div class="cols">
+      <div>
+        <h4>Etapa 1</h4>
+        <ul><li>Base de datos, evaluación de código e integración.</li></ul>
+        <h4>Etapa 2: entregó</h4>
+        <ul>
+          <li><code>evaluacion</code> como servicio, consumiendo de RabbitMQ con confirmación solo al guardar el resultado; manda el lease.</li>
+          <li>Lease, resultado único y tope de 3 tomas con <code>ERROR_SERVIDOR</code>.</li>
+          <li><code>docker-compose.yml</code> de la etapa 2, con su <code>.env</code>.</li>
+          <li>nginx con <code>least_conn</code> y Eureka en su contenedor.</li>
+          <li>Circuit breaker y tiempos de espera en las rutas del gateway.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Quedó fuera o parcial</h4>
+        <ul class="fuera">
+          <li>Publicar el resultado para <code>marcador</code>.</li>
+          <li>Consumidor de la cola de mensajes muertos (el rechazo y el tope sí están).</li>
+          <li>Lenguajes además de Python 3.</li>
+          <li>Verificar los riesgos de <code>/proc/&lt;pid&gt;/environ</code> y de <code>#include</code>.</li>
+          <li>Sandbox, límite de memoria y evaluación final.</li>
+        </ul>
+      </div>
+    </div>
+    <footer>
+      <div><b>Defiende:</b> fallas, reentrega, directorio, balanceador y datos</div>
+      <div><b>Reporte y pitch:</b> portada, problema, fallas (lease y reentrega) y consolidación; en el pitch, el problema, la evaluación, el directorio y el balanceador</div>
+    </footer>
+  </article>
+  </div>
+
+  <article class="persona">
+    <header>
+      <div class="avatar oliva">EM</div>
+      <div><b>Enrique Medrano Solano</b><span>@Quique1409</span></div>
+      <div class="area"><code>envios</code>, la mensajería, <code>identidad</code> y el filtro del token</div>
+    </header>
+    <div class="cols">
+      <div>
+        <h4>Etapa 1</h4>
+        <ul><li>Envíos y estado del envío.</li></ul>
+        <h4>Etapa 2: entregó</h4>
+        <ul>
+          <li><code>envios</code> como servicio, con la idempotencia por <code>intentoId</code>.</li>
+          <li>Publicación en RabbitMQ con confirmación del broker y barrido que republica lo que quedó sin publicar.</li>
+          <li><code>identidad</code>: contraseñas con BCrypt, JWT, roles, bloqueo y revocación.</li>
+          <li>Validación del token en <code>envios</code>, con falla cerrada, y el filtro del token en el gateway.</li>
+          <li>Cola quorum con tope de entregas y cola de mensajes muertos, del lado del productor.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Quedó fuera o parcial</h4>
+        <ul class="fuera">
+          <li>Consumidor de la cola de mensajes muertos, junto con Emiliano.</li>
+          <li>Redis para sesiones y revocación: no hizo falta en esta entrega.</li>
+        </ul>
+      </div>
+    </div>
+    <footer>
+      <div><b>Defiende:</b> operaciones entre servicios y autenticación</div>
+      <div><b>Reporte y pitch:</b> qué falta y qué haríamos distinto; en el pitch, envíos, mensajería y autenticación</div>
+    </footer>
+  </article>
+
+  <article class="persona">
+    <header>
+      <div class="avatar oxido">JR</div>
+      <div><b>Joshua Rodríguez Zamora</b><span>@JoshRozam</span></div>
+      <div class="area"><code>concursos</code>, el <code>gateway</code> y <code>marcador</code> con Redis</div>
+    </header>
+    <div class="cols">
+      <div>
+        <h4>Etapa 1</h4>
+        <ul><li>Concursos y problemas, y la tabla de posiciones.</li></ul>
+        <h4>Etapa 2: entregó</h4>
+        <ul>
+          <li><code>concursos</code> como servicio, con su siembra y la tabla de posiciones.</li>
+          <li>La versión de Spring Cloud que funciona con Spring Boot 3.3.13.</li>
+          <li>Gateway en 2 réplicas, con rutas por prefijo y sin lógica de negocio.</li>
+          <li>Registro del gateway en Eureka y las rutas listas para nginx y el circuit breaker.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Quedó fuera o parcial</h4>
+        <ul class="fuera">
+          <li><code>marcador</code> aparte y Redis delante, por decisión del equipo el 28/11.</li>
+          <li>Prueba de carga contra los servicios.</li>
+          <li>Dificultad por resueltos, desempate completo, interfaz de organizador y saga de cierre.</li>
+        </ul>
+      </div>
+    </div>
+    <footer>
+      <div><b>Defiende:</b> el gateway y la caché</div>
+      <div><b>Reporte y pitch:</b> revisión del gateway en el diagrama de arquitectura; en el pitch, el gateway y la caché del marcador</div>
+    </footer>
+  </article>
+
+  <article class="persona">
+    <header>
+      <div class="avatar mostaza">DC</div>
+      <div><b>Diego Adrián Contreras del Ángel</b><span>@diegocontrras</span></div>
+      <div class="area">El front, la demo de fallas y la observabilidad mínima</div>
+    </header>
+    <div class="cols">
+      <div>
+        <h4>Etapa 1</h4>
+        <ul><li>Front pequeño, cuentas de prueba y script de demostración.</li></ul>
+        <h4>Etapa 2: entregó</h4>
+        <ul>
+          <li>Pantalla de inicio de sesión, con el token en cada petición.</li>
+          <li>Aviso claro en el front cuando un servicio no responde, con el id de correlación.</li>
+          <li><code>scripts/demo_fallas.py</code> con los tres casos sobre los contenedores reales.</li>
+          <li>Observabilidad mínima: Actuator, id de correlación en los logs, con cada dueño en su servicio, y la vista del estado de los servicios.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Quedó fuera o parcial</h4>
+        <ul class="fuera">
+          <li>Comprobar en el navegador el aviso del front con un servicio caído.</li>
+          <li>Selector de lenguaje: listo en el front, solo Python 3 habilitado.</li>
+          <li>Editor al costado del enunciado: hecho en HTML y JavaScript; falta decidir si se pasa a React.</li>
+        </ul>
+      </div>
+    </div>
+    <footer>
+      <div><b>Defiende:</b> qué ve el usuario cuando algo falla</div>
+      <div><b>Reporte y pitch:</b> diagramas funcional y de arquitectura, manejo de fallas (la demo) y cómo levantarlo; en el pitch, el front y la demo de fallas</div>
+    </footer>
+  </article>
+</section>
+
+</body>
+</html>

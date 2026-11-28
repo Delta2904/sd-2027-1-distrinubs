@@ -78,7 +78,7 @@ Después:
 - [ ] Lenguajes (paso 8): compiladores en la imagen, paso de compilación con su propio tope, convenciones (en Java la clase se llama `Main`) y un código de ejemplo por lenguaje. *(Fuera de esta entrega por decisión del equipo el 28/11).*
 - [ ] Verificar y documentar dos riesgos: que el código del alumno lea `/proc/<pid>/environ` del proceso Java, y que un `#include` filtre archivos del servidor en el mensaje de compilación. *(Sin hacer: quedan como pendientes en el README).*
 - [ ] Si alcanza (paso 9): sandbox por envío, límite de memoria y evaluación final. *(No alcanzó: fuera de esta entrega).*
-- [ ] Integración: README de `main`, consolidar el reporte.
+- [x] Integración: README de `main`, consolidar el reporte. *(El reporte está en `docs/reporte-final.pdf`, aquí y en `main`; `main` también lleva el README final y el PRD al cierre).*
 
 ### Enrique: `envios`, mensajería e `identidad`
 

@@ -234,6 +234,7 @@ Cada servicio trae su README (qué hace, qué no hace y qué falta), su Dockerfi
 - [docs/arquitectura.md](docs/arquitectura.md): diagramas, flujo de un envío, dueños de datos y manejo de fallas.
 - [docs/demo.md](docs/demo.md): los comandos de la demo, en orden.
 - [docs/evidencia/](docs/evidencia/): salidas de la verificación del 28/11/2026.
+- [docs/reporte-final.pdf](docs/reporte-final.pdf): el reporte final. Se genera desde [docs/reporte/reporte-final.html](docs/reporte/reporte-final.html) con Chrome; el comando está al inicio de ese archivo. El mismo PDF está en `main`.
 - [docs/pitch-distrinubs.pptx](docs/pitch-distrinubs.pptx): la presentación.
 - [CLAUDE.md](CLAUDE.md) y [AGENTS.md](AGENTS.md): reglas para los agentes que trabajan en el repositorio.
 - Referencia de la asignatura: [mexi-banco](https://github.com/OscarRuiz21/mexi-banco), con una rama por etapa.
